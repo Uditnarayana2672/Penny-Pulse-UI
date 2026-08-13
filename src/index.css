@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #0f1115;
+  --color-ink-soft: #1a1d24;
+  --color-line: #2a2f3a;
+  --color-paper: #ffffff;
+  --color-paper-soft: #f4f5f7;
+
+  --color-brand: #2f7d5d;
+  --color-brand-soft: #d8ede3;
+  --color-spend: #c2413b;
+  --color-income: #2f7d5d;
+  --color-warn: #b8791f;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Tabular figures: a rupee column that shifts as digits change is unreadable. */
+  --font-numeric: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+}
+
+@layer base {
+  :root {
+    --surface: var(--color-paper);
+    --surface-soft: var(--color-paper-soft);
+    --text: var(--color-ink);
+    --text-muted: #5b6270;
+    --border: #e3e5ea;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: var(--color-ink);
+      --surface-soft: var(--color-ink-soft);
+      --text: #eef0f4;
+      --text-muted: #9aa1ae;
+      --border: var(--color-line);
+      color-scheme: dark;
+    }
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* The keypad is tapped fast and repeatedly; a double-tap must not zoom. */
+    touch-action: manipulation;
+    overscroll-behavior-y: none;
+  }
+}
+
+@utility numeric {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
