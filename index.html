@@ -8,9 +8,25 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0f1115" />
+    <meta name="theme-color" content="#0e0e10" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!--
+      Instrument Sans and the Tabler icon set, as the prototype uses them. Both are CDN
+      links, so they are not precached by the service worker and fall back to system fonts
+      and empty icon slots offline. Self-hosting both is worth doing before this ships to a
+      phone that goes through tunnels; it is not worth doing before the flow exists.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.7.0/dist/tabler-icons.min.css"
+      rel="stylesheet"
+    />
     <title>Penny Pulse</title>
   </head>
   <body>

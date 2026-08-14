@@ -26,7 +26,7 @@ export function BottomNav() {
             type="button"
             aria-label="Add transaction"
             onClick={() => navigate('/add')}
-            className="-mt-6 flex size-14 items-center justify-center rounded-full bg-brand text-2xl text-white shadow-lg"
+            className="-mt-6 flex size-14 items-center justify-center rounded-2xl bg-brand text-2xl text-on-brand shadow-lg"
           >
             +
           </button>

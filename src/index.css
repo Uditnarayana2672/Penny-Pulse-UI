@@ -1,42 +1,60 @@
 @import 'tailwindcss';
 
+/* Palette taken from the Penny Pulse mobile prototype, screen by screen.
+ *
+ * Dark only, deliberately: the prototype defines no light values, and inventing a light
+ * counterpart here would mean two designs to keep honest instead of one. `profile.theme`
+ * already exists in the schema for when that changes.
+ *
+ * Two tiers, and the distinction matters. Colours declared here become Tailwind utilities
+ * (`bg-brand`, `text-spend`). The runtime variables in `@layer base` below do not — they
+ * are only reachable through an inline `style`, which is how every screen applies surface
+ * and border colours. `bg-surface-soft` does not exist; do not reach for it. */
 @theme {
-  --color-ink: #0f1115;
-  --color-ink-soft: #1a1d24;
-  --color-line: #2a2f3a;
-  --color-paper: #ffffff;
-  --color-paper-soft: #f4f5f7;
+  --color-bg: #0e0e10;
+  --color-surface: #17181a;
+  --color-raised: #22242a;
 
-  --color-brand: #2f7d5d;
-  --color-brand-soft: #d8ede3;
-  --color-spend: #c2413b;
-  --color-income: #2f7d5d;
-  --color-warn: #b8791f;
+  --color-text: #f2f2f3;
+  --color-text-dim: #a8aab0;
+  --color-text-mute: #6e7076;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* Tabular figures: a rupee column that shifts as digits change is unreadable. */
-  --font-numeric: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  /* The prototype's primary action is near-white on near-black rather than a colour, so
+   * `bg-brand` must always be paired with `text-on-brand`. `text-white` on it is invisible. */
+  --color-brand: #f2f2f3;
+  --color-on-brand: #0e0e10;
+
+  /* Semantic colours are the seeded `category_template` values, so a chart, a category
+   * chip and an error line never disagree about what red means. */
+  --color-spend: #e5484d;
+  --color-income: #30a46c;
+  --color-warn: #f76b15;
+
+  --font-sans:
+    'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Tabular figures, not a monospace face: the prototype sets `tabular-nums` on the sans
+   * stack, and a rupee column that shifts as digits change is unreadable either way. */
+  --font-numeric:
+    'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @layer base {
   :root {
-    --surface: var(--color-paper);
-    --surface-soft: var(--color-paper-soft);
-    --text: var(--color-ink);
-    --text-muted: #5b6270;
-    --border: #e3e5ea;
-    color-scheme: light;
-  }
+    --surface: var(--color-bg);
+    --surface-soft: var(--color-surface);
+    --surface-raised: var(--color-raised);
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --surface: var(--color-ink);
-      --surface-soft: var(--color-ink-soft);
-      --text: #eef0f4;
-      --text-muted: #9aa1ae;
-      --border: var(--color-line);
-      color-scheme: dark;
-    }
+    --text: var(--color-text);
+    --text-dim: var(--color-text-dim);
+    --text-muted: var(--color-text-mute);
+
+    /* Hairlines rather than greys. The prototype separates surfaces with translucent
+     * white, so a card reads as lifted instead of outlined. */
+    --border: rgb(255 255 255 / 0.09);
+    --border-strong: rgb(255 255 255 / 0.12);
+    --divider: rgb(255 255 255 / 0.06);
+
+    color-scheme: dark;
   }
 
   html,
@@ -53,6 +71,16 @@
     /* The keypad is tapped fast and repeatedly; a double-tap must not zoom. */
     touch-action: manipulation;
     overscroll-behavior-y: none;
+  }
+
+  /* The prototype has no visible scrollbars — it is a phone. */
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
   }
 }
 
