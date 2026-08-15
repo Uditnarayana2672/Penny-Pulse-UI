@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Navigate, Outlet } from 'react-router'
 
 import { getMe } from '@/api/onboarding'
+import { ScreenError, ScreenLoading } from '@/components/ScreenState'
 import { queryKeys } from '@/lib/queryClient'
 
 /**
@@ -21,26 +22,21 @@ export function RequireOnboarded() {
     queryFn: ({ signal }) => getMe(signal),
   })
 
-  // Blank rather than a spinner, matching RequireAuth: this resolves in one round trip and
-  // a spinner that flashes reads as slower than nothing.
-  if (me.isPending) return null
+  // NOT blank. This used to `return null`, on the reasoning that one round trip resolves
+  // faster than a spinner can usefully appear. That holds when the round trip succeeds and is
+  // badly wrong when it fails: a backend whose database is unreachable takes ~3.7s to answer,
+  // and the retry policy then tries again with a backoff, so `isPending` stays true for the
+  // better part of ten seconds. A black screen for ten seconds is indistinguishable from a
+  // broken app, and that is exactly how it got reported.
+  if (me.isPending) return <ScreenLoading label="Loading your budget" />
 
   if (me.isError) {
     return (
-      <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-6">
-        <h1 className="text-2xl font-semibold">Cannot reach Penny Pulse</h1>
-        <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
-          Nothing is lost — this is the app failing to load your data, not the data going
-          missing.
-        </p>
-        <button
-          type="button"
-          onClick={() => void me.refetch()}
-          className="mt-8 self-start text-sm font-medium text-brand underline"
-        >
-          Try again
-        </button>
-      </div>
+      <ScreenError
+        title="Cannot reach Penny Pulse"
+        detail="Nothing is lost — this is the app failing to load your data, not the data going missing."
+        onRetry={() => void me.refetch()}
+      />
     )
   }
 

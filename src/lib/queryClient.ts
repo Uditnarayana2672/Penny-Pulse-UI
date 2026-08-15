@@ -10,7 +10,11 @@ export const queryClient = new QueryClient({
       retry: (failureCount, error) => {
         // Retrying a 401 or a validation failure only delays the real answer.
         if (error instanceof ApiError && error.status < 500) return false
-        return failureCount < 2
+        // One retry, not two. A server error caused by an unreachable database takes ~3.7s
+        // to come back and will not have healed three seconds later, so the third attempt
+        // bought nothing and cost the user five more seconds of waiting. One retry still
+        // absorbs a genuine transient blip.
+        return failureCount < 1
       },
     },
     mutations: {
