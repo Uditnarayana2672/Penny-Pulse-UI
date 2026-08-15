@@ -74,6 +74,10 @@ export function Onboarding() {
   // to synchronise once the templates arrive.
   const [deselected, setDeselected] = useState<Set<string>>(new Set())
   const [accounts, setAccounts] = useState<DraftAccount[]>(() => [newCashAccount()])
+  // Only the limits the user actually changed, keyed by template. Holding overrides rather
+  // than a full copy of the suggestion means a new suggestion is picked up automatically for
+  // every row the user has not touched.
+  const [limitEdits, setLimitEdits] = useState<Map<string, number>>(new Map())
 
   const idsRef = useRef(new Map<string, string>())
   const idFor = (key: string): string => {
@@ -159,13 +163,38 @@ export function Onboarding() {
   const stepIndex = STEP_ORDER.indexOf(step)
   const goBack = stepIndex === 0 ? null : () => setStep(STEP_ORDER[stepIndex - 1])
 
+  // Any of these three changes what the server would suggest, so a limit the user tuned
+  // against the old suggestion is no longer meaningful. Cleared explicitly at each call site
+  // rather than in an effect watching the query key — the same three places already own the
+  // inputs, and an effect here would fire once more than it needs to on mount.
+  const changeIncome = (next: string) => {
+    setIncome(next)
+    setLimitEdits(new Map())
+  }
+
+  const changeMonthStartDay = (next: string) => {
+    setMonthStartDay(next)
+    setLimitEdits(new Map())
+  }
+
   const toggleCategory = (templateKey: string) => {
+    setLimitEdits(new Map())
     setDeselected((current) => {
       const next = new Set(current)
       if (next.has(templateKey)) next.delete(templateKey)
       else next.add(templateKey)
       return next
     })
+  }
+
+  const editLimit = (templateKey: string, limitMinor: number) => {
+    setLimitEdits((current) => new Map(current).set(templateKey, limitMinor))
+  }
+
+  /** The limit to commit for a template: what the user set, else what the server suggested. */
+  const limitToCommit = (templateKey: string, suggested: number): number => {
+    const edited = limitEdits.get(templateKey)
+    return edited === undefined ? suggested : edited
   }
 
   const namedAccounts = accounts.filter((account) => account.name.trim() !== '')
@@ -200,7 +229,7 @@ export function Onboarding() {
         limits: preview.data.suggested_limits.map((limit) => ({
           id: idFor(`limit:${limit.template_key}`),
           category_id: idFor(`category:${limit.template_key}`),
-          limit_minor: limit.limit_minor,
+          limit_minor: limitToCommit(limit.template_key, limit.limit_minor),
         })),
       },
     })
@@ -226,9 +255,9 @@ export function Onboarding() {
       {step === 'income' && (
         <IncomeCategoriesStep
           income={income}
-          onIncome={setIncome}
+          onIncome={changeIncome}
           monthStartDay={monthStartDay}
-          onMonthStartDay={setMonthStartDay}
+          onMonthStartDay={changeMonthStartDay}
           templates={expenseTemplates}
           selectedKeys={selectedKeys}
           onToggle={toggleCategory}
@@ -244,6 +273,9 @@ export function Onboarding() {
           isError={preview.isError}
           onRetry={() => void preview.refetch()}
           templatesByKey={byTemplateKey(expenseTemplates)}
+          edits={limitEdits}
+          onEdit={editLimit}
+          onResetEdits={() => setLimitEdits(new Map())}
         />
       )}
     </OnboardingChrome>
