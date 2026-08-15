@@ -8,6 +8,7 @@ import {
   getMe,
   previewBudget,
 } from '@/api/onboarding'
+import { ScreenError, ScreenLoading } from '@/components/ScreenState'
 import { ApiError } from '@/lib/apiClient'
 import { uuidv7 } from '@/lib/ids'
 import { parseToMinor } from '@/lib/money'
@@ -131,8 +132,29 @@ export function Onboarding() {
     },
   })
 
-  if (me.isPending || templates.isPending) return null
-  if (me.data?.onboarding_required === false) return <Navigate to="/" replace />
+  if (me.isPending || templates.isPending) return <ScreenLoading label="Getting things ready" />
+
+  // Both of these used to fall through. `me.isPending` goes false on failure too, and
+  // `me.data?.onboarding_required` is then `undefined` rather than `false` — so a backend
+  // that was down rendered the whole flow with no profile and no categories behind it.
+  if (me.isError || templates.isError) {
+    return (
+      <ScreenError
+        title="Cannot reach Penny Pulse"
+        detail="The server is not answering, so setup cannot start yet. Nothing has been saved, so retrying is safe."
+        onRetry={() => {
+          void me.refetch()
+          void templates.refetch()
+        }}
+      />
+    )
+  }
+
+  if (me.data === undefined || templates.data === undefined) {
+    return <ScreenLoading label="Getting things ready" />
+  }
+
+  if (me.data.onboarding_required === false) return <Navigate to="/" replace />
 
   const stepIndex = STEP_ORDER.indexOf(step)
   const goBack = stepIndex === 0 ? null : () => setStep(STEP_ORDER[stepIndex - 1])
