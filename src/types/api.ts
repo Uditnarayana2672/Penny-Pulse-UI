@@ -237,3 +237,124 @@ export interface OnboardingCompleteOut {
   budget_period: BudgetPeriodOut
   budget_limits: BudgetLimitOut[]
 }
+
+// ---------- categories (page 6, feature 6.1) ----------
+
+/** Only two accepted values. Manual drag ordering is deliberately not one of them. */
+export type CategorySort = 'name' | 'entry_order'
+
+export interface CategoryStats {
+  transaction_count: number
+  spent_minor: AmountMinor
+  /** Null for a category with no transactions in the window — unranked, and sorted last. */
+  usage_rank_30d: number | null
+}
+
+/** `CategoryOut` plus the two fields the list adds. Modelled as one type rather than two
+ *  because the fifteen shared fields are identical across onboarding, 6.1, 6.2 and 6.3. */
+export interface CategoryItem extends CategoryOut {
+  total_transaction_count: number
+  /** Present only when the request asked for stats. */
+  stats: CategoryStats | null
+}
+
+export interface CategoryListOut {
+  currency_code: string
+  minor_unit: number
+  /** Null until a period has been materialised. */
+  budget_period_id: string | null
+  items: CategoryItem[]
+  /** Always null in Phase 1 — the page size is far above the realistic row count. */
+  next_cursor: string | null
+}
+
+// ---------- transactions (page 3, feature 3.2) ----------
+
+export type Why = 'planned' | 'impulse' | 'social' | 'emergency'
+
+export type Source = 'manual' | 'voice' | 'nl_text' | 'recurring' | 'inbox' | 'import' | 'adjustment'
+
+/** `transfer` exists in the database but needs two accounts and a second row: Phase 2. */
+export type EntryDirection = 'in' | 'out'
+
+export interface TxnCreate {
+  /** Client-generated UUIDv7, and the idempotency key. Generate once, reuse on retry. */
+  id: string
+  direction: EntryDirection
+  amount_minor: AmountMinor
+  category_id: string
+  occurred_at?: string
+  /** Omitted takes the category's default; must be absent entirely for income. */
+  bucket?: Bucket | null
+  why?: Why | null
+  note?: string | null
+  merchant?: string | null
+  source?: Source
+  account_id?: string | null
+  entry_method?: EntryMethod
+  entry_duration_ms?: number
+  edited_before_save?: boolean
+}
+
+export interface TxnCategoryOut {
+  id: string
+  name: string
+  icon: string
+  colour: string
+  kind: Kind
+  default_bucket: Bucket | null
+}
+
+export interface TxnOut {
+  id: string
+  direction: EntryDirection
+  amount_minor: AmountMinor
+  category: TxnCategoryOut
+  bucket: Bucket | null
+  occurred_at: string
+  created_at: string
+  updated_at: string
+  why: Why | null
+  note: string | null
+  merchant: string | null
+  source: Source
+  is_excluded: boolean
+  row_style: 'normal' | 'transfer' | 'adjustment' | 'recurring'
+  budget_period_id: string | null
+  version: number
+}
+
+export interface CategoryImpactOut {
+  effective_limit_minor: AmountMinor
+  spent_minor: AmountMinor
+  /** May be negative. The client must render that rather than clamping it. */
+  remaining_minor: AmountMinor
+  /** Null when the effective limit is zero — there is no percentage of nothing. */
+  spent_pct: number | null
+  pace_pct: number
+  pace_status: 'breached' | 'over_pace' | 'under_pace' | 'on_pace'
+  breached: boolean
+}
+
+export interface BudgetImpactOut {
+  budget_period_id: string
+  /** Null for income, and for an expense in a category with no limit this period. */
+  category: CategoryImpactOut | null
+  safe_to_spend: { displayed_minor: AmountMinor }
+}
+
+export interface HabitOut {
+  current: number
+  longest: number
+  logged_today: boolean
+  /** Whether this save is what turned today from unlogged to logged. Animate once. */
+  incremented: boolean
+}
+
+export interface TxnCreateOut {
+  currency_code: string
+  minor_unit: number
+  transaction: TxnOut
+  budget_impact: BudgetImpactOut
+  habit: HabitOut
+}

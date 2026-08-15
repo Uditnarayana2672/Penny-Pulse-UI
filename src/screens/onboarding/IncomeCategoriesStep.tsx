@@ -82,7 +82,7 @@ export function IncomeCategoriesStep({
           Categories to start with
         </span>
         <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-          {selectedKeys.length} of {templates.length}
+          {selectedKeys.length} of {templates.length} chosen
         </span>
       </div>
 
@@ -95,18 +95,34 @@ export function IncomeCategoriesStep({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onToggle(template.template_key)}
-              className="flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-[13px]"
-              style={{
-                borderColor: isSelected ? 'var(--border-strong)' : 'var(--border)',
-                background: isSelected ? 'var(--surface-raised)' : 'var(--surface-soft)',
-                color: isSelected ? 'var(--text)' : 'var(--text-muted)',
-              }}
+              className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[12.5px] font-medium"
+              // The prototype inverts a chosen tile — near-white fill, near-black text —
+              // rather than tinting it. At twelve tiles that is the difference between
+              // scanning what is on and reading each one.
+              style={
+                isSelected
+                  ? {
+                      background: 'var(--text)',
+                      color: 'var(--surface)',
+                      border: '0.5px solid var(--text)',
+                    }
+                  : {
+                      background: 'var(--surface-soft)',
+                      color: 'var(--text)',
+                      border: '0.5px solid var(--border)',
+                    }
+              }
             >
               <i
                 className={`${iconClass(template.icon)} text-base`}
-                style={{ color: isSelected ? template.colour : 'var(--text-muted)' }}
+                // Dark on a selected tile, because the seeded colours are mid-tone and
+                // several of them vanish against near-white.
+                style={{ color: isSelected ? 'var(--surface)' : template.colour }}
               />
-              <span className="truncate">{template.short_label}</span>
+              {/* The full name here, not `short_label`. Short labels exist for the
+                  entry-screen grid, where four columns leave room for "Grocery" and not
+                  "Groceries"; this grid has two columns and the prototype spells them out. */}
+              <span className="truncate">{template.name}</span>
             </button>
           )
         })}

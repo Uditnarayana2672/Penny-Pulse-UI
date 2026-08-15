@@ -28,4 +28,7 @@ export const queryKeys = {
    *  the same income and selection is always the right one. */
   budgetPreview: (incomeMinor: number, monthStartDay: number, templateKeys: string[]) =>
     ['budget-preview', incomeMinor, monthStartDay, [...templateKeys].sort().join(',')] as const,
+  /** Keyed on kind and sort, because the server orders the list and the two orderings are
+   *  genuinely different answers rather than the same data sorted twice. */
+  categories: (kind: string, sort: string) => ['categories', kind, sort] as const,
 }
