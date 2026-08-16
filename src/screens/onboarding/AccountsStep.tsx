@@ -71,7 +71,10 @@ export function AccountsStep({ accounts, onChange }: AccountsStepProps) {
                 id={`account-name-${account.id}`}
                 value={account.name}
                 onChange={(event) => update(account.id, { name: event.target.value })}
-                placeholder="HDFC, Paytm, Cash…"
+                // Generic examples, never brands. Naming a bank reads as a recommendation, and
+                // four users of this app do not share one — a placeholder that guesses wrong is
+                // worse than one that describes the shape of the answer.
+                placeholder="Savings, Wallet, Cash…"
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}

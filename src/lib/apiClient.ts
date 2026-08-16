@@ -9,13 +9,23 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: string
   readonly field?: string
+  /** Structured facts about a conflict, present only where the code implies them. Narrow
+   *  it at the call site — see `details` on `ApiErrorBody`. */
+  readonly details?: unknown
 
-  constructor(status: number, code: string, message: string, field?: string) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    field?: string,
+    details?: unknown,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.field = field
+    this.details = details
   }
 
   get isUnauthenticated(): boolean {
@@ -60,6 +70,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       envelope?.error?.code ?? 'network_error',
       envelope?.error?.message ?? response.statusText,
       envelope?.error?.field,
+      envelope?.error?.details,
     )
   }
 

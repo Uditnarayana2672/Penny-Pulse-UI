@@ -7,6 +7,7 @@ import { RequireOnboarded } from '@/auth/RequireOnboarded'
 import { AppShell } from '@/components/AppShell'
 import { queryClient } from '@/lib/queryClient'
 import { supabaseConfigured } from '@/lib/supabase'
+import { Accounts } from '@/screens/Accounts'
 import { AddTransaction } from '@/screens/AddTransaction'
 import { Analysis } from '@/screens/Analysis'
 import { Budget } from '@/screens/Budget'
@@ -44,6 +45,7 @@ export function App() {
                   <Route path="/budget" element={<Budget />} />
                   <Route path="/analysis" element={<Analysis />} />
                   <Route path="/categories" element={<Categories />} />
+                  <Route path="/accounts" element={<Accounts />} />
                   <Route path="/settings" element={<Settings />} />
                 </Route>
               </Route>
